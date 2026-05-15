@@ -4,7 +4,7 @@ import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -22,6 +22,50 @@ class SessionIdentity(BaseModel):
     task: Optional[str] = None
     experimenter: Optional[str] = None
     protocol: Optional[str] = None
+
+
+class DataqueuePayloadSchema(BaseModel):
+    """Typed contract for finding & decoding a producer's dataqueue rows.
+
+    Mesofield writes one shared `dataqueue.csv` per session with one row
+    per `record()` call across all producers; each row carries a
+    `device_id` and a `payload` column. The alignment-needing parsers
+    (treadmill, wheel) today regex-match against payload strings and
+    substring-search `device_id` to locate "their" producer's rows.
+    Those magic strings live in parser code with no formal link back
+    to what the producer actually pushed.
+
+    `DataqueuePayloadSchema` is the typed link. The producer declares
+    its `device_id` (as it appears in the dataqueue) and its payload
+    shape once; the parser reads this off `ProducerEntry.dataqueue_schema`
+    at ingest time instead of carrying its own regex.
+
+    Three payload shapes are supported:
+      - `"scalar"`: payload column holds one value per row (the wheel
+        encoder's int click count, for example). `payload_fields`
+        is empty.
+      - `"dict"`: payload column holds a dict-repr (treadmill's
+        `{distance, speed, device_us}`). `payload_fields` maps each
+        field name to a Python type literal (e.g. `"float"`, `"int"`).
+      - `"tagged_string"`: payload column holds a key=value string like
+        `"EncoderData timestamp=1234"`. `payload_fields` maps each
+        field name to the regex extracting it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    device_id: str = Field(
+        description="Value the producer pushes under the dataqueue's device_id column.",
+    )
+    payload_format: Literal["scalar", "dict", "tagged_string"] = Field(
+        default="scalar",
+        description="How to decode the payload column.",
+    )
+    payload_fields: dict[str, str] = Field(
+        default_factory=dict,
+        description="Per-field type or regex; semantics depend on payload_format.",
+    )
+    description: Optional[str] = None
 
 
 class SidecarEntry(BaseModel):
@@ -74,6 +118,11 @@ class ProducerEntry(BaseModel):
     sidecars: list[SidecarEntry] = Field(
         default_factory=list,
         description="Additional declared sidecars beyond `metadata_path`.",
+    )
+    dataqueue_schema: Optional[DataqueuePayloadSchema] = Field(
+        default=None,
+        description="If the producer pushes rows to the session dataqueue, the "
+                    "typed contract for how a parser finds and decodes them.",
     )
 
 

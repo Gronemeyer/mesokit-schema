@@ -4,6 +4,7 @@ from mesokit_schema.analysis import AnalysisDeclaration, ColumnSpec, ParamSpec
 from mesokit_schema.dataset import DatasetManifest, SourceVersion
 from mesokit_schema.manifest import (
     AcquisitionManifest,
+    DataqueuePayloadSchema,
     ProducerEntry,
     SessionIdentity,
     SidecarEntry,
@@ -18,6 +19,7 @@ __all__ = [
     "AcquisitionManifest",
     "AnalysisDeclaration",
     "ColumnSpec",
+    "DataqueuePayloadSchema",
     "DatasetManifest",
     "InputRef",
     "ParamSpec",
