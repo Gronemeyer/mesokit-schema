@@ -9,6 +9,7 @@ from mesokit_schema.manifest import (
     SidecarEntry,
 )
 from mesokit_schema.paths import bids_session_dir, bids_stream_filename
+from mesokit_schema.processing import InputRef, ProcessingManifest
 from mesokit_schema.time import TimeBasis
 from mesokit_schema.version import SCHEMA_VERSION
 
@@ -18,7 +19,9 @@ __all__ = [
     "AnalysisDeclaration",
     "ColumnSpec",
     "DatasetManifest",
+    "InputRef",
     "ParamSpec",
+    "ProcessingManifest",
     "ProducerEntry",
     "SessionIdentity",
     "SidecarEntry",

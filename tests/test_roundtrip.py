@@ -7,6 +7,8 @@ from mesokit_schema import (
     AnalysisDeclaration,
     ColumnSpec,
     DatasetManifest,
+    InputRef,
+    ProcessingManifest,
     ProducerEntry,
     SessionIdentity,
     SourceVersion,
@@ -80,6 +82,40 @@ def test_dataset_manifest_roundtrip(tmp_path: Path) -> None:
     loaded = DatasetManifest.read(out)
     assert loaded == ds
     assert loaded.upstream_acquisition_hash == upstream.content_hash()
+
+
+def test_processing_manifest_roundtrip(tmp_path: Path) -> None:
+    upstream = _sample_acquisition()
+    proc_manifest = ProcessingManifest(
+        tool_name="mock_regional_means",
+        tool_version="0.1.0",
+        tool_invocation="MockRegionalMeans(n_regions=4).run([tiff_path])",
+        built_at=datetime(2026, 5, 14, 12, 0, tzinfo=timezone.utc),
+        upstream_acquisition_hash=upstream.content_hash(),
+        inputs=[
+            InputRef(path="func/meso.ome.tiff", content_hash="a" * 64),
+        ],
+        parameters={"n_regions": 4, "baseline_frames": 10},
+        outputs=[
+            ProducerEntry(
+                device_id="mock_regional_means",
+                device_type="processor",
+                data_type="regional_means",
+                bids_type="func",
+                file_type="csv",
+                output_path="processed/regional_means.csv",
+                time_basis=TimeBasis(clock_source="derived"),
+            ),
+        ],
+    )
+    out = tmp_path / "regional_means.process.json"
+    proc_manifest.write(out)
+    loaded = ProcessingManifest.read(out)
+    assert loaded == proc_manifest
+    assert loaded.schema_version == SCHEMA_VERSION
+    assert loaded.upstream_acquisition_hash == upstream.content_hash()
+    assert len(loaded.outputs) == 1
+    assert loaded.outputs[0].data_type == "regional_means"
 
 
 def test_analysis_declaration() -> None:
