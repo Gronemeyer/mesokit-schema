@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mesokit-schema"
+version = "0.1.0"
+description = "Shared data contract for the mesofield -> datakit -> databench pipeline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Gronemeyer" }]
+keywords = ["neuroscience", "schema", "pipeline", "bids", "mesofield"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+
+dependencies = [
+    # Upper-bound to protect downstream repos from the next pydantic megaversion.
+    # When pydantic 3 lands, lift here only after the migration has been done.
+    "pydantic>=2.0,<3.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
