@@ -14,6 +14,8 @@ from mesokit_schema.processing import InputRef, ProcessingManifest
 from mesokit_schema.time import TimeBasis
 from mesokit_schema.version import SCHEMA_VERSION
 
+__version__ = SCHEMA_VERSION
+
 __all__ = [
     "SCHEMA_VERSION",
     "AcquisitionManifest",

@@ -10,24 +10,36 @@ This package defines the typed manifests that travel alongside data between the 
 
 Plus shared building blocks: `TimeBasis`, `ColumnSpec`, BIDS path helpers, and a single `SCHEMA_VERSION` constant.
 
-## Install (development)
+## Install
 
-This package is not on PyPI. The fastest way to set up all three envs at once:
+From PyPI:
+
+```sh
+pip install mesokit-schema
+```
+
+From GitHub (latest main):
+
+```sh
+pip install git+https://github.com/Gronemeyer/mesokit-schema.git
+```
+
+### Development
+
+For local development across the pipeline, editable-install into all three envs at once:
 
 ```sh
 ./scripts/install-dev.sh                  # all envs
 ./scripts/install-dev.sh mesofield        # one env
 ```
 
-The script editable-installs `mesokit-schema` plus the env's own package (`mesofield`, `datakit`, `databench`) into each matching conda env, so each env has exactly one canonical checkout. Override layout via `CONDA_ENVS_ROOT`, `DEV_ROOT`, or `DATABENCH_ROOT` env vars.
+The script editable-installs `mesokit-schema` plus the env's own package (`mesofield`, `datakit`, `databench`) into each matching conda env. Override layout via `CONDA_ENVS_ROOT`, `DEV_ROOT`, or `DATABENCH_ROOT` env vars.
 
-Manual single-env install if you prefer:
+Or install manually:
 
 ```sh
 pip install -e /path/to/mesokit-schema
 ```
-
-The three downstream repos list `mesokit-schema` as a dependency in their `pyproject.toml`; install with `-e` against this local checkout so changes propagate without reinstall.
 
 ## Versioning
 
