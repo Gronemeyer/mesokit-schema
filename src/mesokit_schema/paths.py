@@ -15,6 +15,18 @@ def bids_session_dir(root: str | Path, subject: str, session: str) -> Path:
     return Path(root) / "data" / f"sub-{subject}" / f"ses-{session}"
 
 
+def bids_datatype_dir(
+    root: str | Path, subject: str, session: str, datatype: str
+) -> Path:
+    """Return `<root>/data/sub-<subject>/ses-<session>/<datatype>/`.
+
+    `datatype` is the BIDS datatype directory (`func`, `beh`) that producers
+    declare as `ProducerEntry.bids_type`. Data files live here, not directly
+    in the session directory.
+    """
+    return bids_session_dir(root, subject, session) / datatype
+
+
 def bids_stream_filename(
     *,
     subject: str,
