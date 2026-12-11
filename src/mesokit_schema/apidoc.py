@@ -5,8 +5,9 @@ checks it in CI (``mesokit api <modules> --check API.md``), so a reader learns
 the entry points from one short file instead of reading source, and the file
 cannot drift from the code.
 
-A module's public names are its ``__all__``, or else the functions and classes
-it defines whose names do not start with ``_``.
+A module's public names are its ``__all__`` (without dunder names such as
+``__version__``), or else the functions and classes it defines whose names do
+not start with ``_``.
 """
 
 from __future__ import annotations
@@ -78,7 +79,7 @@ def api_markdown(modules: list[str], *, title: str | None = None) -> str:
         module = importlib.import_module(dotted)
         lines += [f"## `{dotted}`", "", _first_paragraph(module), ""]
         for name in public_names(module):
-            if not hasattr(module, name):
-                continue
+            if name.startswith("__") or not hasattr(module, name):
+                continue                       # __version__ and the like change with every commit
             lines += _entry(name, getattr(module, name))
     return "\n".join(lines).rstrip() + "\n"
