@@ -26,7 +26,7 @@ from mesokit_schema.archive import LazyCell, read_archive, write_archive
 from mesokit_schema.datasets import DATASET_FILE, MANIFEST_FILE, columns_table
 from mesokit_schema.nwbmap import match_rule, read_nwb
 from mesokit_schema.summary import MAX_LINES
-from nwb_like import write_nwb_like
+from mesokit_schema.testing import write_example_dataset, write_nwb_like
 
 
 @pytest.fixture
@@ -174,3 +174,8 @@ def test_archive_keeps_large_cells_lazy(tmp_path):
     assert isinstance(back.iloc[0][("a", "big")], LazyCell)
     np.testing.assert_array_equal(np.asarray(back.iloc[0][("a", "big")]), np.arange(100_000.0))
     assert np.load(tmp_path / "d.npz", allow_pickle=True)["S/ses-01/task-x/a/big.npy"].shape == (100_000,)
+
+
+def test_example_dataset_opens(tmp_path):
+    frame = open_dataset(write_example_dataset(tmp_path / "dataset", sessions=2))
+    assert list(frame.index) == [("T1", "ses-01", "task-demo"), ("T1", "ses-02", "task-demo")]

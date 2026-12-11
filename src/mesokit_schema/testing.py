@@ -1,7 +1,13 @@
-"""Write a small file in the NWB layout mesofield's builder produces, with h5py only.
+"""Small fixtures for the tests of any package that reads the suite's data.
 
-The reader (mesokit_schema.nwbmap) needs nothing but this layout, so the tests
-do not install pynwb. The end-to-end test builds a real NWB with mesofield.
+:func:`write_nwb_like` writes one session file in the NWB layout that
+``mesofield nwb build`` produces, with h5py only (no pynwb, no NWB namespaces).
+:func:`write_example_dataset` writes a dataset folder from such files. Both are
+deterministic for a given ``seed``. For a real NWB file run ``mesofield synth``
+and ``mesofield nwb build``.
+
+    from mesokit_schema.testing import write_example_dataset
+    dataset_dir = write_example_dataset(tmp_path / "dataset")
 """
 
 from __future__ import annotations
@@ -40,9 +46,13 @@ def _table(group, name, columns: dict):
     return table
 
 
+__all__ = ["write_example_dataset", "write_nwb_like"]
+
+
 def write_nwb_like(folder: Path, *, subject="T1", session="01", task="demo", n=200, rate=40.0, seed=0) -> Path:
     """One session: a camera, a treadmill, mesomap region traces, configuration and provenance."""
     rng = np.random.default_rng(seed)
+    folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"sub-{subject}_ses-{session}_task-{task}_20260101T120000.nwb"
     t = np.arange(n) / rate
@@ -78,3 +88,17 @@ def write_nwb_like(folder: Path, *, subject="T1", session="01", task="demo", n=2
                                               "block": np.array([0, 0])})
         trials.attrs["neurodata_type"] = "TimeIntervals"
     return path
+
+
+def write_example_dataset(out_dir: Path, *, sessions: int = 2, subject: str = "T1", task: str = "demo",
+                          seed: int = 0) -> Path:
+    """A dataset folder of *sessions* NWB-like sessions (session ``i`` uses ``seed + i``); returns *out_dir*."""
+    from mesokit_schema.datasets import frame_from_nwb, write_dataset
+
+    out_dir = Path(out_dir)
+    source = out_dir.parent / f".{out_dir.name}-nwb"
+    paths = [
+        write_nwb_like(source / f"ses-{i + 1:02d}", subject=subject, session=f"{i + 1:02d}", task=task, seed=seed + i)
+        for i in range(sessions)
+    ]
+    return write_dataset(frame_from_nwb(paths), out_dir, producer="mesokit_schema.testing", producer_version="0")
