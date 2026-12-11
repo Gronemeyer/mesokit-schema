@@ -1,0 +1,45 @@
+name: End to end
+
+# The whole suite on a synthetic collection (e2e/README.md). mesomap and paperkit are private: the
+# SUITE_TOKEN secret is a token that can read every suite repository.
+on:
+  workflow_dispatch:
+    inputs:
+      mesofield: {description: "mesofield ref", default: "main"}
+      mesomap: {description: "mesomap ref", default: "main"}
+      datakit: {description: "datakit ref", default: "main"}
+      databench: {description: "databench ref", default: "main"}
+      paperkit: {description: "paperkit ref", default: "main"}
+  schedule:
+    - cron: "0 6 * * 1"     # Mondays
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: mesokit-schema}
+      - uses: actions/checkout@v4
+        with: {repository: Gronemeyer/mesofield, ref: "${{ inputs.mesofield || 'main' }}", path: mesofield, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Gronemeyer/mesomap, ref: "${{ inputs.mesomap || 'main' }}", path: mesomap, fetch-depth: 0, token: "${{ secrets.SUITE_TOKEN }}"}
+      - uses: actions/checkout@v4
+        with: {repository: sipelab/datakit, ref: "${{ inputs.datakit || 'main' }}", path: datakit, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Gronemeyer/databench, ref: "${{ inputs.databench || 'main' }}", path: databench, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Gronemeyer/paperkit, ref: "${{ inputs.paperkit || 'main' }}", path: paperkit, fetch-depth: 0, token: "${{ secrets.SUITE_TOKEN }}"}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Qt libraries (mesofield imports PyQt6)
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Install the suite
+        run: pip install -e ./mesokit-schema -e "./mesofield[test]" -e ./mesomap -e ./datakit -e ./databench -e ./paperkit nbmake
+      - run: mesokit doctor
+      - name: Two runs, same hashes, truth found
+        env: {QT_QPA_PLATFORM: offscreen}
+        run: pytest -p no:cacheprovider mesokit-schema/e2e
+      - name: The pipeline notebook
+        env: {QT_QPA_PLATFORM: offscreen}
+        run: pytest -p no:cacheprovider --nbmake mesokit-schema/e2e/pipeline.ipynb

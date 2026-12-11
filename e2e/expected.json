@@ -1,0 +1,31 @@
+{
+  "alignment": [
+    {
+      "Session": "ses-01",
+      "lag_receipt_s": 0.27063228719704113,
+      "lag_s": 0.24693539495978084,
+      "receipt_latency_median_s": 0.024169087409973145
+    },
+    {
+      "Session": "ses-02",
+      "lag_receipt_s": 0.2696580083946785,
+      "lag_s": 0.24540211611287402,
+      "receipt_latency_median_s": 0.024569392204284668
+    }
+  ],
+  "duration_s": 60.0,
+  "hashes": {
+    "alignment.csv": "1d01bfb533915f1a6b3e9899928da55bf695b3013769d8d4a79f7bfcfcea888b",
+    "dataset": "2540d4fc95dbc9f4cfc5d22816a24683ea81e07dd0d8215c4e5ac8d8345e6c44",
+    "eta_group_means.csv": "d7cd3922e38ebe0b7f1aefbd5d0693b2d13561f8ece989a1d43abcd30dd29226",
+    "figure": {
+      "fig-alignment.pdf": "11fab6326a1c43ff9b85d69d8d32b55e3cecead0e29a631eb24bfa9d7727bfaa",
+      "fig-alignment.png": "11a2970303de2166a8b67edbeca88da1715fbf5973350bf720dd80e1eca28434",
+      "fig-alignment.svg": "423d6b4618a21ac0cf6c35edad1b1a5bc276d8c2e3e1b020e09bcc2d4089e3f3"
+    },
+    "raw": "2aeb9ebdc981001d49b3f80ca12a7aa069b5a48d705f14833f4f68d31fd983e9"
+  },
+  "note": "Reference hashes from one environment (Linux, Python 3.12, numpy 2.x, no numba). Another platform or library version may compute different last bits; e2e/test_pipeline.py checks these only with E2E_STRICT=1, and always checks that two runs in one environment match.",
+  "seed": 0,
+  "sessions": 2
+}

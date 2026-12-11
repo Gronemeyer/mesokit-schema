@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mesokit-schema"
 dynamic = ["version"]
-description = "Shared data contract for the mesofield -> datakit -> databench pipeline."
+description = "Shared data contract for the mesofield -> datakit -> databench pipeline: manifests, the dataset formats (npz and NWB), describe, and the version rule."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Jacob Gronemeyer" }]
 keywords = ["neuroscience", "schema", "pipeline", "bids", "mesofield"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -25,10 +25,17 @@ dependencies = [
     # Upper-bound to protect downstream repos from the next pydantic megaversion.
     # When pydantic 3 lands, lift here only after the migration has been done.
     "pydantic>=2.0,<3.0",
+    # The dataset formats: the .npz archive (numpy, pandas) and NWB reading (h5py, no pynwb).
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "h5py>=3.8",
 ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "nbmake"]
+
+[project.scripts]
+mesokit = "mesokit_schema.cli:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "mesokit_schema.version.SCHEMA_VERSION"}

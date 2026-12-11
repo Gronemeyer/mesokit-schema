@@ -19,3 +19,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
       - run: pytest
+
+  workflow:
+    # The notebook and API.md, on the one Python version API.md is generated with.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - run: pytest --nbmake notebooks/
+      - run: mesokit api mesokit_schema mesokit_schema.compat mesokit_schema.datasets mesokit_schema.nwbmap mesokit_schema.archive mesokit_schema.testing --check API.md
