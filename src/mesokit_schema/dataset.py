@@ -23,11 +23,13 @@ class SourceVersion(BaseModel):
 
 
 class DatasetManifest(BaseModel):
-    """Manifest written by datakit alongside the materialized dataset file.
+    """Manifest written by datakit beside the dataset archive.
 
-    Replaces the silent pickle: every dataset is `data.parquet` + `manifest.json`.
-    Databench validates the schema version, checks the upstream hash, and reads
-    the master `time_basis` and column declarations from here.
+    A dataset is a folder: `dataset.npz` + `manifest.json` + `DATASET.md`
+    (see `mesokit_schema.datasets`). Readers check the schema major, compare
+    `data_content_hash` with the archive, and read the time basis, columns and
+    inputs from here. `extra` holds `producer`, `rows`, `inputs`, `units` and
+    `frame_sha256` (the format-independent content hash).
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -39,7 +41,7 @@ class DatasetManifest(BaseModel):
         default=None,
         description="sha256 of the AcquisitionManifest this dataset was built from.",
     )
-    data_file: str = Field(description="Relative path to the data file, e.g. 'data.parquet'.")
+    data_file: str = Field(default="dataset.npz", description="Relative path to the data file: 'dataset.npz'.")
     data_content_hash: str = Field(description="sha256 of `data_file`.")
     time_basis: TimeBasis
     source_versions: list[SourceVersion] = Field(default_factory=list)
@@ -57,14 +59,17 @@ class DatasetManifest(BaseModel):
         return self.model_dump_json(indent=indent)
 
     def write(self, path: str | Path) -> Path:
-        path = Path(path)
-        path.write_text(self.to_json(), encoding="utf-8")
-        return path
+        """Write the manifest to *path* atomically (temporary sibling, then rename)."""
+        from mesokit_schema.compat import write_text_atomic
+
+        return write_text_atomic(path, self.to_json())
 
     @classmethod
     def read(cls, path: str | Path) -> "DatasetManifest":
-        raw = Path(path).read_text(encoding="utf-8")
-        return cls.model_validate_json(raw)
+        """Read a manifest; fields from a newer minor release are dropped with a warning."""
+        from mesokit_schema.compat import read_model
+
+        return read_model(cls, path)
 
     def content_hash(self) -> str:
         canonical = json.dumps(

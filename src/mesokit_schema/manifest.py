@@ -150,14 +150,17 @@ class AcquisitionManifest(BaseModel):
         return self.model_dump_json(indent=indent)
 
     def write(self, path: str | Path) -> Path:
-        path = Path(path)
-        path.write_text(self.to_json(), encoding="utf-8")
-        return path
+        """Write the manifest to *path* atomically (temporary sibling, then rename)."""
+        from mesokit_schema.compat import write_text_atomic
+
+        return write_text_atomic(path, self.to_json())
 
     @classmethod
     def read(cls, path: str | Path) -> "AcquisitionManifest":
-        raw = Path(path).read_text(encoding="utf-8")
-        return cls.model_validate_json(raw)
+        """Read a manifest; fields from a newer minor release are dropped with a warning."""
+        from mesokit_schema.compat import read_model
+
+        return read_model(cls, path)
 
     def content_hash(self) -> str:
         """Stable sha256 of the canonical JSON form. Used to seed provenance downstream."""
